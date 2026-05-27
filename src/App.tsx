@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import PipelineInfographic from './assets/audit-pipeline.png.png';
 
-
 interface Metrics {
   pending: number;
   processing: number;
@@ -9,6 +8,10 @@ interface Metrics {
   failed: number;
   total: number;
 }
+
+// 1. DYNAMIC API ROUTING
+// Uses the Netlify environment variable in production, falls back to localhost for local dev
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:3000';
 
 export default function App() {
   const [metrics, setMetrics] = useState<Metrics>({
@@ -25,7 +28,8 @@ export default function App() {
   useEffect(() => {
     const fetchMetrics = async () => {
       try {
-        const response = await fetch('http://localhost:3000/webhooks/metrics');
+        // 2. UPDATED FETCH CALL
+        const response = await fetch(`${API_BASE_URL}/webhooks/metrics`);
         if (!response.ok) throw new Error('Network response was not ok');
         const data = await response.json();
         
@@ -50,7 +54,8 @@ export default function App() {
   // --- TRAFFIC INJECTION LOGIC ---
   const fireWebhook = async (id: string) => {
     try {
-      await fetch('http://localhost:3000/webhooks/records', {
+      // 3. UPDATED FETCH CALL
+      await fetch(`${API_BASE_URL}/webhooks/records`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -76,7 +81,7 @@ export default function App() {
   const injectStressTest = async () => {
     setIsInjecting(true);
     const promises = [];
-    // Firing 100 concurrent requests from the browser to simulate a traffic spike
+    // Firing 500 concurrent requests from the browser to simulate a traffic spike
     for (let i = 0; i < 500; i++) {
       promises.push(fireWebhook(`UI-STRESS-${Date.now()}-${i}`));
     }
